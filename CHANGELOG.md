@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- **Dependencies:** updated the MCP SDK's transitive dependencies `hono`, `@hono/node-server` and `cross-spawn` (in the server and the plugin lockfiles) past newly published advisories. None is reachable from raidcom-mcp's own code: it doesn't use Hono's routing or middleware, or spawn processes.
 - Generator: typos in the manual's syntax lines are corrected before parsing (`modify ldev` was missing a `|` between `-ese` and `-access_attribute`; `modify spm_ldev` wrote `{y/n}`), examples whose option values wrap onto the next line are joined, "Supported storage system:" (singular) is recognised, and `-IH`/`-IM` from a table in `add copy_grp` are no longer taken for options.
 
 ## 0.1.8 — 2026-10-28

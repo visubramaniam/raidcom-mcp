@@ -10,7 +10,7 @@ Anyone who has provisioned storage with raidcom knows the routine: open the *CCI
 
 raidcom-mcp takes that work off your hands:
 
-- **It knows the command set.** 178 raidcom commands, parsed from the Command Reference, with every syntax form and option.
+- **It knows the command set.** 192 raidcom commands, parsed from the CCI 01-90-03 Command Reference, with every syntax form and option.
 - **It checks before you see anything.** Unknown options, missing required ones, wrong value counts, and LDEV, LUN, pool, serial and port values outside your model's limits are errors with a suggested fix.
 - **It writes whole scripts.** Loops and ranges become a script that locks the resource group, waits for asynchronous commands and stops at the first failure.
 - **It has recipes.** Fourteen ready-made workflows, from FC, iSCSI and NVMe/TCP provisioning to DP and mainframe pools.

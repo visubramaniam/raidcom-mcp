@@ -1,11 +1,11 @@
 {
-  "_source": "Valid parameter ranges from the appendices of the CCI Command Reference (VSP One Block, VSP 5000 series, VSP E series). Only what the appendices state is encoded.",
+  "_source": "Valid parameter ranges from the appendices of the CCI Command Reference (01-90-03, MK-90RD7009-78) (VSP One Block, VSP 5000 series, VSP E series). Only what the appendices state is encoded.",
   "models": {
     "generic": {
       "label": "Any model (the widest range of any supported model)",
       "serial": [
         100000,
-        899999
+        999999
       ],
       "ldev": [
         0,
@@ -19,7 +19,7 @@
         0,
         4095
       ],
-      "portColumns": "123456789ABC",
+      "portColumns": "123456789ABCDEFG",
       "portLetters": "ABCDEFGHJKLMNPQR"
     },
     "vsp-one-b24": {
@@ -100,6 +100,33 @@
       "portColumns": "12345678",
       "portLetters": "ABCD"
     },
+    "vsp-one-b85": {
+      "label": "VSP One Block 85",
+      "aliases": [
+        "b85",
+        "vsp one b85",
+        "vsp one block 85",
+        "block 85"
+      ],
+      "serial": [
+        900001,
+        999999
+      ],
+      "ldev": [
+        0,
+        65279
+      ],
+      "pool": [
+        0,
+        127
+      ],
+      "lun": [
+        0,
+        4095
+      ],
+      "portColumns": "123456789ABCDEFG",
+      "portLetters": "ABCDEFGHJKLMNPQR"
+    },
     "vsp-5000": {
       "label": "VSP 5000 series",
       "aliases": [
@@ -129,12 +156,8 @@
         0,
         4095
       ],
-      "portColumns": "123456789ABC",
-      "portLetters": "ABCDEFGHJKLMNPQR",
-      "portColumnsLimited": {
-        "cols": "9ABC",
-        "letters": "ABCDJKLM"
-      }
+      "portColumns": "123456789ABCDEFG",
+      "portLetters": "ABCDEFGHJKLMNPQR"
     },
     "vsp-e590": {
       "label": "VSP E590",

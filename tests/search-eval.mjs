@@ -8,8 +8,8 @@ import { CommandIndex } from "../dist/search.js";
 import { TUNING, HELD_OUT } from "./cases.mjs";
 
 const THRESHOLDS = {
-  "Tuning set": { top1: 32, top3: 38 },
-  "Held-out set": { top1: 21, top3: 26 },
+  "Tuning set": { top1: 33, top3: 38 },
+  "Held-out set": { top1: 22, top3: 27 },
 };
 
 const catalog = new Catalog(new URL("../spec/raidcom-catalog.json", import.meta.url).pathname, new URL("../spec/limits.json", import.meta.url).pathname);

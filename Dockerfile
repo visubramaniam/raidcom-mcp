@@ -31,6 +31,9 @@ COPY package.json package-lock.json ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY spec ./spec
+# Apply the Alpine security fixes published since the base image was built (OpenSSL, BusyBox, ...), so a release
+# doesn't ship OS packages with known fixed vulnerabilities while it waits for a new base image digest.
+RUN apk upgrade --no-cache
 # The server needs only the node binary. npm, npx, corepack and yarn ship in the base image with their own bundled
 # dependencies (which is where vulnerability scanners find outdated packages such as undici), so remove them.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \

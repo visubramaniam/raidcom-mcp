@@ -8,10 +8,12 @@ import { build } from "../../dist/builder.js";
 import { parseCommandLine } from "../../dist/cmdline.js";
 
 test("the catalogue covers the raidcom command set", () => {
-  assert.ok(catalog.commands.size >= 170, `only ${catalog.commands.size} commands`);
+  assert.ok(catalog.commands.size >= 190, `only ${catalog.commands.size} commands`);
   for (const name of ["add ldev", "delete ldev", "extend ldev", "get ldev", "modify ldev", "add lun", "delete lun", "get lun", "add host_grp", "get host_grp", "modify host_grp", "add hba_wwn", "add hba_iscsi",
     "add dp_pool", "get pool", "modify pool", "get port", "modify port", "get parity_grp", "get command_status", "lock resource", "unlock resource", "add device_grp", "add copy_grp",
-    "add nvm_subsystem", "add namespace", "add namespace_path", "add host_nqn", "add nvm_subsystem_port"]) {
+    "add nvm_subsystem", "add namespace", "add namespace_path", "add host_nqn", "add nvm_subsystem_port",
+    // new in CCI 01-90-03
+    "add local_copy_pair", "add remote_copy_pair", "get local_copy_pair", "get remote_copy_pair", "modify ctg", "get pav_ldev", "get mainframe_system_function"]) {
     assert.ok(catalog.commands.has(name), `missing ${name}`);
   }
 });
@@ -64,11 +66,11 @@ test("replaying the manual's examples", () => {
       if (!r?.ok || p.request.command !== name) failed.push(ex.command);
     }
   }
-  assert.ok(total >= 500, `only ${total} examples`);
+  assert.ok(total >= 600, `only ${total} examples`);
   const rate = 1 - failed.length / total;
   // The manual's syntax lines and examples disagree in a few places (options used in examples that the syntax does
   // not list, wrapped lines cut by a page break). Hold the line where it is; raise it when the generator improves.
-  assert.ok(rate >= 0.95, `${failed.length} of ${total} examples fail (${(rate * 100).toFixed(1)}% pass):\n${failed.slice(0, 15).join("\n")}`);
+  assert.ok(rate >= 0.96, `${failed.length} of ${total} examples fail (${(rate * 100).toFixed(1)}% pass):\n${failed.slice(0, 15).join("\n")}`);
 });
 
 test("the examples of the commands people use most all validate", () => {
@@ -88,6 +90,7 @@ test("model limits cover the appendices", () => {
   assert.deepEqual(b28.limits.ldev, [0, 49151]);
   assert.equal(catalog.model("5600").id, "vsp-5000");
   assert.equal(catalog.model("E990").limits.serial[0], 400000);
+  assert.equal(catalog.model("block 85").id, "vsp-one-b85");
   assert.equal(catalog.model("nonsense"), undefined);
 });
 

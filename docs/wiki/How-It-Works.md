@@ -4,7 +4,7 @@
  your request ──▶ AI assistant ──▶ raidcom-mcp tools ──▶ checked command / script ──▶ you run it on a CCI host
                                      │
                                      ├─ search      (which command?)
-                                     ├─ catalogue   (178 commands, syntax grammar, option shapes)
+                                     ├─ catalogue   (192 commands, syntax grammar, option shapes)
                                      ├─ limits      (per-model ID and port ranges)
                                      ├─ builder     (validate + render, shell-safe)
                                      └─ scripts     (foreach / zip, async waits, locking, recipes)

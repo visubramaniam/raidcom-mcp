@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.1.9 — 2026-12-11
+
+### Changed
+
+- **The catalogue now comes from the CCI 01-90-03 Command Reference** (MK-90RD7009-78): 192 commands (up from 178), 250 syntax forms and 622 examples. 97% of the manual's examples validate; the rest are typos in the manual.
+  - New commands: `add`/`modify`/`delete`/`get local_copy_pair` (ShadowImage), `add`/`modify`/`delete`/`get remote_copy_pair` (TrueCopy, Universal Replicator, global-active device), `get`/`modify exctg`, `modify ctg`, `get pav_ldev`, `get`/`modify mainframe_system_function`.
+  - New options, among them: `add ldev -virtual_ldev_id`, `add dp_pool -ldev_range`, `get ldev -ldev_range` and `-virtual_type`, `modify ldev -access_attribute`, `-alias_ldev_id`/`-alias_cnt` (PAV) and `-virtual_info`, `delete ldev -virtual_info`, `get snapshot -vclone`, `modify clpr -side_file_threshold`, `modify path -path_delay_block_mode`/`-path_delay_block_threshold`, `modify rcu -path_blocked_watch_sim`, `modify remote_replica_opt -pprc_opt`/`-scp_time`/`-service_sim`, and `-data_digest`/`-header_digest` on `add external_iscsi_name` and `add rcu_iscsi_port`.
+- **Model limits:** new model **VSP One Block 85** (`vsp-one-b85`, alias `B85`): serials 900001 to 999999, LDEVs 0 to 65279, pools 0 to 127, LUNs 0 to 4095, ports CL1-A to CLG-R. **VSP 5000 series** ports now run to column G on every letter A to R (except I and O), as 01-90-03 states.
+- Example questions for the new commands, so search finds them (for example "create a ShadowImage pair", "resync a Universal Replicator pair"). Search thresholds raised to match the better scores.
+
+### Fixed
+
+- **Dependencies:** updated the MCP SDK's transitive dependencies `hono`, `@hono/node-server` and `cross-spawn` (in the server and the plugin lockfiles) past newly published advisories. None is reachable from raidcom-mcp's own code: it doesn't use Hono's routing or middleware, or spawn processes.
+- **Docker image:** the runtime stage runs `apk upgrade`, so Alpine security fixes released after the base image (OpenSSL, BusyBox) are included.
+- Generator: typos in the manual's syntax lines are corrected before parsing (`modify ldev` was missing a `|` between `-ese` and `-access_attribute`; `modify spm_ldev` wrote `{y/n}`), examples whose option values wrap onto the next line are joined, "Supported storage system:" (singular) is recognised, and `-IH`/`-IM` from a table in `add copy_grp` are no longer taken for options.
+
 ## 0.1.8 — 2026-10-28
 
 ### Fixed

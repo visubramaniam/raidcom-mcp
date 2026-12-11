@@ -7,10 +7,10 @@ No. It never connects to a storage system. It returns text; you run it.
 Not to use the server. You need CCI, a running HORCM instance and an account on the array to run the commands it gives you.
 
 **Which arrays does it know?**
-The command set comes from the CCI Command Reference. Per-model limits cover VSP One Block 24/26/28, the VSP 5000 series and VSP E590/E790/E990/E1090. Without a model, values are checked against the widest range of any model.
+The command set comes from the CCI Command Reference. Per-model limits cover VSP One Block 24/26/28 and 85, the VSP 5000 series and VSP E590/E790/E990/E1090. Without a model, values are checked against the widest range of any model.
 
-**Does it support replication (`paircreate`, `pairdisplay`, ...)?**
-Not yet. Those are separate CCI commands, not `raidcom`. It does build the `raidcom` side of replication setup, such as device and copy groups (see the `create-copy-group` recipe).
+**Does it support replication?**
+Partly. CCI 01-90-03 added `raidcom` commands for copy pairs on VSP One Block 85 and the B20 series: `add`, `modify`, `delete` and `get` for `local_copy_pair` (ShadowImage) and `remote_copy_pair` (TrueCopy, Universal Replicator, global-active device), plus `get`/`modify exctg` and `modify ctg`. These are in the catalogue and can be built and checked. The older, separate CCI commands (`paircreate`, `pairdisplay`, ...) are not `raidcom` commands and are not covered; the `create-copy-group` recipe builds the device and copy groups they use.
 
 **What about mainframe?**
 Yes: CU:LDEV IDs (`dd:0f`), ranges like `dd:00-dd:0f`, `-emulation 3390-V`, SSIDs, and the `create-mainframe-pool` recipe.

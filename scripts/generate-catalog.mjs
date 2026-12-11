@@ -23,7 +23,10 @@ if (!input) {
 const outIdx = process.argv.indexOf("--out");
 const out = outIdx > 0 ? process.argv[outIdx + 1] : join(root, "spec", "raidcom-catalog.json");
 
-const lines = readFileSync(input, "utf8").replace(/\f/g, "\n").split("\n");
+const text = readFileSync(input, "utf8");
+const lines = text.replace(/\f/g, "\n").split("\n");
+// the manual's document number and edition, e.g. MK-90RD7009-78, recorded in the catalogue
+const edition = /MK-90RD7009-\d+/.exec(text)?.[0] ?? "MK-90RD7009";
 
 // ---------- 1. split into command sections ----------
 
@@ -91,6 +94,14 @@ function normalize(text) {
     .replace(/\s+>/g, ">")
     .trim();
 }
+
+// Typos in the manual's syntax lines, fixed before parsing. Each entry is [as printed, as meant].
+const SYNTAX_FIXES = [
+  // 01-90-03, raidcom modify ldev: the "|" between the -ese and -access_attribute alternatives is missing
+  ["-ese {enable | disable} -request_id auto -access_attribute", "-ese {enable | disable} -request_id auto | -access_attribute"],
+  // 01-90-03, raidcom modify spm_ldev: "{y/n}" for "{y | n}" (the option's own description has {y|n})
+  ["-spm_priority {y/n}", "-spm_priority {y | n}"],
+];
 
 function tokenize(s) {
   const tokens = [];
@@ -264,7 +275,7 @@ function parseSection(sec) {
   let inNote = false;
   for (const l of head) {
     const t = l.trim();
-    if (/^Supported storage systems:/i.test(t)) { inSupported = true; continue; }
+    if (/^Supported storage systems?:/i.test(t)) { inSupported = true; continue; }
     if (inSupported) {
       if (t.startsWith("■")) { supported.push(t.replace(/^■\s*/, "")); continue; }
       if (t === "") continue;
@@ -302,7 +313,7 @@ function parseSection(sec) {
       if (/^raidcom\b/.test(first)) {
         flush();
         block = [first, ...p.slice(1)];
-      } else if (/^Supported storage systems/i.test(first)) {
+      } else if (/^Supported storage systems?\b/i.test(first)) {
         flush(); // a note about which models have this form, not a title
         title = "";
       } else if (/^[A-Z]/.test(first) && block === null) {
@@ -315,6 +326,7 @@ function parseSection(sec) {
     flush();
   }
   const parsed = forms.map((f) => {
+    for (const [from, to] of SYNTAX_FIXES) f.text = f.text.split(from).join(to);
     const body = f.text.replace(/^raidcom\s+[a-z_]+\s+[a-z_]+\s*/, "");
     const ast = simplify(parseSyntax(tokenize(body))) ?? { t: "seq", items: [] };
     return { title: f.title, usage: f.text, ast };
@@ -382,6 +394,8 @@ function parseSection(sec) {
           if (cmd.endsWith("-")) { cmd = (cmd.endsWith(" -") ? cmd : cmd) + nx; i++; }
           else if (/^-[A-Za-z]/.test(nx) || /^[\]}>]/.test(nx) || (last.startsWith("-") && oneWord)) { cmd += " " + nx; i++; }
           else if (last.startsWith("-") && /^[A-Za-z0-9_.:,\/"-]+(\s+[A-Za-z0-9_.:,\/"-]+)*$/.test(nx) && nx.split(/\s+/).length <= 4 && !/^[A-Z]{2,}\b/.test(nx)) { cmd += " " + nx; i++; }
+          // an option's values wrapped onto a line that goes on with more options: "-remote_device_id" / "810001 M800 ... -fence_level never"
+          else if (last.startsWith("-") && /^[A-Za-z0-9_.:,\/"]+(\s+[A-Za-z0-9_.:,\/"#-]+)*\s+-[a-z_]+\b/.test(nx) && !/^[A-Z][a-z]+\s+[a-z]/.test(nx)) { cmd += " " + nx; i++; }
           else break;
         }
         cmd = cmd.replace(/\s*\|\s*(rmawk|awk|grep|sed|sort|head|wc|more|tee)\b.*$/, "").replace(/\s*[>]\s*\S+\s*$/, "").trim();
@@ -503,7 +517,20 @@ const OVERRIDES = {
   "initialize ldev": { "-operation": { max: 3 } },
   // The syntax line reads `{y | n} [Security value]`; the words after y/n are a second value, not alternatives.
   "modify ldev": { "-command_device": { enum: undefined } },
+  // 01-90-03: the explanation after the syntax runs on into the option's word list.
+  "modify system": { "-mpu_auto_assignment": { max: 1, literals: ["enable", "disable"], enum: ["enable", "disable"] } },
 };
+
+// Flags the parser picks up from tables, not from the syntax: -IH and -IM in add copy_grp's mirror ID table are the
+// instance options, which come from global.pair_type.
+const DROPS = { "add copy_grp": ["-IH", "-IM"] };
+for (const [name, flags] of Object.entries(DROPS)) {
+  if (!commands[name]) continue;
+  for (const f of flags) {
+    delete commands[name].flags[f];
+    delete commands[name].options[f];
+  }
+}
 for (const [name, flagsPatch] of Object.entries(OVERRIDES)) {
   if (!commands[name]) continue;
   for (const [flag, patch] of Object.entries(flagsPatch)) if (commands[name].flags[flag]) Object.assign(commands[name].flags[flag], patch);
@@ -512,6 +539,8 @@ for (const [name, flagsPatch] of Object.entries(OVERRIDES)) {
 // Options that real systems accept but the manual's syntax line for the command leaves out. Each is added to the
 // first form as an optional flag, and its source is recorded so the catalogue says where it came from.
 const ADDITIONS = {
+  // 01-90-03 documents -ldev_range for add dp_pool (with -parity_grp_id) but leaves it out of the syntax line.
+  "add dp_pool": [{ flag: "-ldev_range", placeholder: "range", summary: "Range of LDEV numbers (decimal or 0x hex, e.g. 300-305) from which the LDEVs created for the pool take their numbers." }],
   "add parity_grp": [{ flag: "-emulation", placeholder: "emulation type", summary: "Emulation type for a mainframe parity group, e.g. 3390-V (not in the manual's syntax line; used on mainframe-capable systems)." }],
 };
 for (const [name, adds] of Object.entries(ADDITIONS)) {
@@ -528,7 +557,7 @@ for (const [name, adds] of Object.entries(ADDITIONS)) {
 }
 
 const catalog = {
-  source: "Hitachi Command Control Interface Command Reference (MK-90RD7009), generated by scripts/generate-catalog.mjs",
+  source: `Hitachi Command Control Interface Command Reference (${edition}), generated by scripts/generate-catalog.mjs`,
   generated: new Date().toISOString().slice(0, 10),
   commands,
 };

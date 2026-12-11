@@ -102,7 +102,10 @@ test("LDEV, LUN, pool and port limits follow the model", () => {
   assert.match(bad({ command: "add lun", options: { "-port": "CL1-A-0", "-ldev_id": 1, "-lun_id": 3000 }, model: "B28" }), /outside 0 to 2047/);
   ok({ command: "add lun", options: { "-port": "CL1-A-0", "-ldev_id": 1, "-lun_id": 3000 }, model: "vsp-5000" });
   assert.match(bad({ command: "get host_grp", options: { "-port": "CL1-C" }, model: "B24" }), /port letter C is not available on VSP One Block 24/);
-  assert.match(bad({ command: "get host_grp", options: { "-port": "CL9-F" }, model: "vsp-5000" }), /columns 9 to C only have ports A, B, C, D, J, K, L, M/);
+  // 01-90-03: VSP 5000 ports run to column G with letters A to R (except I and O) on every column
+  ok({ command: "get host_grp", options: { "-port": "CL9-F" }, model: "vsp-5000" });
+  ok({ command: "get host_grp", options: { "-port": "CLG-R" }, model: "vsp-5000" });
+  assert.match(bad({ command: "get host_grp", options: { "-port": "CL1-I" }, model: "vsp-5000" }), /port letter I/);
   assert.match(bad({ command: "get host_grp", options: { "-port": "CL9-A" }, model: "B28" }), /port column 9 is outside/);
   assert.match(bad({ command: "get host_grp", options: { "-port": "CL1-A-300" } }), /above 254/);
   assert.match(bad({ command: "add ldev", options: { "-pool": 200, "-ldev_id": 1, "-capacity": "1G" } }), /pool ID 200 is outside 0 to 127/);
@@ -194,4 +197,12 @@ test("odd request shapes are errors, not crashes", () => {
 
 test("a value starting with spaces and a dash is refused too", () => {
   assert.match(bad({ command: "get port", options: { "-port": [" CL1-A-0", " -IH9"] } }), /starts with "-"/);
+});
+
+test("VSP One Block 85 limits (CCI 01-90-03)", () => {
+  ok({ command: "add lun", options: { "-port": "CLG-R-0", "-ldev_id": 65279, "-lun_id": 4095 }, model: "B85" });
+  assert.match(bad({ command: "add lun", options: { "-port": "CL1-A-0", "-ldev_id": 1, "-lun_id": 4096 }, model: "B85" }), /outside 0 to 4095 for VSP One Block 85/);
+  assert.match(bad({ command: "get port", model: "vsp-one-b85", global: { serial: 812345 } }), /900001 to 999999/);
+  ok({ command: "get port", model: "vsp-one-b85", global: { serial: 912345 } });
+  assert.match(bad({ command: "add ldev", options: { "-pool": 128, "-ldev_id": 1, "-capacity": "1G" }, model: "B85" }), /0 to 127/);
 });

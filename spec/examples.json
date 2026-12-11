@@ -31,7 +31,9 @@
     "list unmapped volumes",
     "find undefined ldev numbers",
     "how big is ldev 100",
-    "show ldev capacity"
+    "show ldev capacity",
+    "show the details of an ldev",
+    "show details of a volume by id"
   ],
   "initialize ldev": [
     "format a volume",
@@ -51,7 +53,8 @@
     "set the tiering policy of a volume",
     "set qos on a volume",
     "turn a volume into a command device",
-    "set the command device attribute on an ldev"
+    "set the command device attribute on an ldev",
+    "make an ldev into a command device"
   ],
   "add lun": [
     "map a volume to a host group",
@@ -79,7 +82,9 @@
     "add a host group to a port",
     "make a host group for a new server",
     "create an iscsi target",
-    "rename a host group"
+    "rename a host group",
+    "create a host group on port CL1-A",
+    "create a host group on a port"
   ],
   "delete host_grp": [
     "delete a host group",
@@ -386,5 +391,73 @@
   "get ctg": [
     "show consistency groups",
     "list ctg usage"
+  ],
+  "add local_copy_pair": [
+    "create a shadowimage pair",
+    "make a local copy of a volume",
+    "pair two ldevs with shadowimage",
+    "create a local clone pair"
+  ],
+  "modify local_copy_pair": [
+    "split a shadowimage pair",
+    "resync a local copy pair",
+    "suspend a local copy pair",
+    "restore a shadowimage pair"
+  ],
+  "delete local_copy_pair": [
+    "delete a shadowimage pair",
+    "remove a local copy pair"
+  ],
+  "get local_copy_pair": [
+    "show shadowimage pairs",
+    "list local copy pairs",
+    "pair status of a local copy"
+  ],
+  "add remote_copy_pair": [
+    "create a truecopy pair",
+    "create a universal replicator pair",
+    "create a global-active device pair",
+    "create a gad pair",
+    "replicate a volume to another array"
+  ],
+  "modify remote_copy_pair": [
+    "split a truecopy pair",
+    "resync a universal replicator pair",
+    "suspend replication",
+    "swap a remote copy pair",
+    "takeover a remote copy pair"
+  ],
+  "delete remote_copy_pair": [
+    "delete a truecopy pair",
+    "delete a gad pair",
+    "stop replicating a volume"
+  ],
+  "get remote_copy_pair": [
+    "show remote copy pairs",
+    "show replication pair status",
+    "list ur pairs"
+  ],
+  "get exctg": [
+    "show extended consistency groups",
+    "list exctg"
+  ],
+  "modify exctg": [
+    "add a journal to an extended consistency group",
+    "remove a journal from an exctg"
+  ],
+  "modify ctg": [
+    "reserve a consistency group id for mainframe",
+    "release a consistency group id"
+  ],
+  "get pav_ldev": [
+    "show pav aliases for an ldev",
+    "show parallel access volume information"
+  ],
+  "get mainframe_system_function": [
+    "show enabled mainframe system functions"
+  ],
+  "modify mainframe_system_function": [
+    "enable a mainframe system function",
+    "disable a mainframe system function"
   ]
 }

@@ -22,7 +22,7 @@ const globalSchema = {
 const modelSchema = {
   type: "string",
   description:
-    "Storage model, so values are checked against its limits: vsp-one-b24, vsp-one-b26, vsp-one-b28, vsp-5000, vsp-e590, vsp-e790, vsp-e990, vsp-e1090. Aliases such as B28 or E990 work. " +
+    "Storage model, so values are checked against its limits: vsp-one-b24, vsp-one-b26, vsp-one-b28, vsp-one-b85, vsp-5000, vsp-e590, vsp-e790, vsp-e990, vsp-e1090. Aliases such as B28 or E990 work. " +
     "Omit it to check against the widest range of any model.",
 } as const;
 
